@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 실행 결과·데이터 (용량·라이선스 때문에 올리지 않음)
+runs/
+data/
+raw/
+datasets/
+test_images/
+
+# 가중치는 share_vision/models/ 안의 것만 올림
+*.pt
+!share_vision/models/**/*.pt
+
+# OS
+.DS_Store
+Thumbs.db
