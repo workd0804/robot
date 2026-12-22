@@ -3,9 +3,7 @@
   "release": "models-v4",
   "files": {
     "1_vehicle/best_ov_v1.pt": "2544f3efa29bd8fde04994380f0a0f4bfc1f407b4cf6a58ceaa9067135fc48bb",
-    "1_vehicle/best.pt": "e93c7c8ee8ad21d1426118c5a73714514d33fbb2ba590a79735fc699ecf1a97a",
     "2_state/state_d3_s1.pt": "5085881ece2645b895424504e15617aa9088873a79f1702772585c8f5045d84b",
-    "2_state/state_v3_notoy_s2.pt": "088738f6f4aa2d09369502c54366878f2be5fc88e6c0460bea0566b97d48742c",
     "3_fire/best.pt": "ad9dbd29775e74122654289f01cf2dfb6dd3a90b00561b5b66ffe6f1909ddc00"
   },
   "external": {

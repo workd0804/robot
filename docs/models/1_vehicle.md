@@ -5,7 +5,7 @@
 | 항목 | 값 |
 |---|---|
 | 지금 쓰는 파일 | `models/1_vehicle/best_ov_v1.pt` (학습 이름 `visdrone_ov_v1`, models-v3부터) |
-| 예전 파일 | `models/1_vehicle/best.pt` (`visdrone_v1-2`, models-v2까지. 되돌릴 때용) |
+| 예전 파일 | `visdrone_v1-2` (models-v2까지). 이 저장소 릴리스에는 없음, 아래 표의 비교 대상 |
 | 모델 | YOLO26s, 입력 960, 100 epoch(조기 종료 95), 학습 설정 `training/vehicle_detector/run_config/visdrone_ov_v1/` |
 | 클래스 | `vehicle` 하나 (VisDrone의 car·van·truck·bus를 합침) |
 | 학습 데이터 | VisDrone2019-DET (드론 시점 실제 도로, train 6,471장) + **2번 학습 데이터의 전복 사진 141장에 차 박스를 직접 달아 추가** (CVAT 검수) |

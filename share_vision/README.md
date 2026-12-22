@@ -61,8 +61,8 @@ share_vision/
 ├─ 정해둔_규칙.md           ← (참고) 사고 범위 계산에 쓰려고 정해 둔 규칙과 근거
 └─ models/
    ├─ README.md, weights.json   ← 어느 릴리스의 어느 파일인지 + 해시
-   ├─ 1_vehicle/  best_ov_v1.pt, best.pt(예전), yolo26s_coco.pt(직접 받기)
-   ├─ 2_state/    state_d3_s1.pt, state_v3_notoy_s2.pt(예전)
+   ├─ 1_vehicle/  best_ov_v1.pt, yolo26s_coco.pt(직접 받기)
+   ├─ 2_state/    state_d3_s1.pt
    └─ 3_fire/     best.pt
 ```
 

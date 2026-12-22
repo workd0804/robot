@@ -5,7 +5,7 @@
 | 항목 | 값 |
 |---|---|
 | 지금 쓰는 파일 | `models/2_state/state_d3_s1.pt` (부르는 이름 2번-d, **models-v4**, 12-20) |
-| 예전 파일 | `models/2_state/state_v3_notoy_s2.pt` (2번-a, models-v2·v3. 되돌릴 때용) |
+| 예전 파일 | `state_v3_notoy_s2` (2번-a, models-v2·v3). 이 저장소 릴리스에는 없음, 아래 표의 비교 대상 |
 | 모델 | YOLO26n-cls, 입력 224, 100 epoch(조기 종료 26), 시드 1, 학습 설정 `training/vehicle_state_classifier/run_config/state_d3_s1/` |
 | 클래스 | `normal`, `damaged`, `overturned` (모델 안 번호는 알파벳순이라 이름으로 쓸 것) |
 | 판정 규칙 | 위험 점수 r = 파손 + 전복. **r ≤ 0.06 정상, r ≥ 0.78 위험, 사이는 관제자 확인** (v3 val에서 정함, 그대로 유지) |
