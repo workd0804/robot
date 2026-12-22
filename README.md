@@ -1,20 +1,38 @@
-# 펜스로봇 — 지능형 로봇을 이용한 도로 내 차량 통제 로봇
+# 사고 현장 안전 펜스 로봇 — 비전 모델 (재강)
 
-도로 사고 현장을 카메라로 인식하고, 로봇 5대가 자동으로 안전 펜스(그물)를 펼쳐 외부 차량을 통제하는 프로젝트의 코드 저장소.
+드론 영상에서 사고 차량과 화재를 찾아 펜스 로봇이 둘러쌀 범위를 정하는 데 쓰는 비전 모델 3개와, 그 학습 코드·추론 코드를 모아 둔 저장소다.
+
+| # | 모델 | 하는 일 | 지금 버전 | 설명 |
+|---|---|---|---|---|
+| 1 | 차량 탐지 (YOLO26s, 960) | 사진에서 차 박스 찾기 | `best_ov_v1` | [docs/models/1_vehicle.md](docs/models/1_vehicle.md) |
+| 2 | 상태 분류 (YOLO26n-cls, 224) | 차 박스 → 정상 / 파손 / 전복 | `state_d3_s1` (2번-d) | [docs/models/2_state.md](docs/models/2_state.md) |
+| 3 | 화재 탐지 (YOLO26s, 640) | 불꽃·연기 박스 찾기 | `dfire_v1` | [docs/models/3_fire.md](docs/models/3_fire.md) |
+
+가중치는 GitHub 릴리스 **models-v4** (12-20)에 있다. 바뀐 기록은 [share_vision/RELEASES.md](share_vision/RELEASES.md).
 
 ## 폴더
 
-| 폴더 | 내용 | 담당 |
-|---|---|---|
-| [`share_vision/`](share_vision/) | 비전 모델 묶음: 차량 탐지(1번), 차량 상태 분류(2번), 화재 탐지(3번). 사진 → 차량·상태·불/연기 (픽셀 좌표) | 재강 |
-| (예정) | 사고 범위 계산, 로봇 배치, 경로·제어, 시뮬레이터 | 팀원 |
+| 폴더 | 내용 |
+|---|---|
+| `share_vision/` | 세 모델을 묶어 돌리는 추론 코드 `vision.py`, 설정, 가중치 받기 `get_weights.py`. 팀원 저장소와 같은 코드 |
+| `training/vehicle_detector/` | 1번 데이터 준비·학습·평가 코드 + 학습 설정(`run_config/`) |
+| `training/vehicle_state_classifier/` | 2번 데이터 정리(분류·중복·뒤집힘 검사, 저해상도·회전 사본)·학습·평가 코드 + 학습 설정 |
+| `training/fire_detector/` | 3번 데이터 준비·학습·평가 코드 + 학습 설정 |
+| `docs/models/` | 모델별 설명(데이터, 설정, 성능, 한계, 채택하지 않은 시도)과 학습 그래프 |
 
-## 공통 규격 (구현 계획 4절)
+## 빠른 시작
 
-- 도로 좌표: **x = 진행 방향, y = 차로를 가로지르는 방향, 단위 mm (시연 환경 기준)**
-- 실제 도로 기준 값(차 길이, 여유 거리, 차로 폭 등)은 시연 축척에 맞춰 바꿔 쓴다.
+```bash
+pip install ultralytics opencv-python pyyaml
+cd share_vision
+gh auth login                      # 비공개 저장소라 필요
+python get_weights.py fetch        # 릴리스에서 가중치 받기 (+ COCO 보조 모델은 직접, models/README.md)
+python vision.py 사진.jpg           # 자세한 사용법은 share_vision/README.md
+```
 
 ## 규칙
 
-- 데이터셋 원본, 학습 결과 폴더(`runs/`)는 올리지 않는다 (용량·라이선스). 모델 가중치는 `share_vision/models/`의 `best.pt`만.
-- **이 저장소는 비공개로 유지한다.** 모델 학습 데이터 중 비상업·라이선스 미확인 데이터가 있어서 공개 배포 여부가 확실하지 않다.
+- **이 저장소는 비공개로 유지한다.** 학습 데이터(VisDrone 등) 중 비상업 조건이 있는 것이 있고, 가중치도 그 데이터로 학습했다.
+- 데이터셋(`datasets/`, `data/`)과 학습 결과 폴더(`runs/`), 영상은 올리지 않는다. 학습 설정(`args.yaml`)과 지표(`results.csv`)만 `run_config/`에 남긴다 (PC 경로는 지움).
+- 가중치(`.pt`)는 git에 넣지 않고 릴리스에 올린다. 파일 목록과 해시는 `share_vision/models/weights.json`.
+- 실험용으로 학습했지만 채택하지 않은 모델은 올리지 않고, `docs/models/`에 결과만 적는다.

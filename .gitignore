@@ -10,10 +10,15 @@ data/
 raw/
 datasets/
 test_images/
+*.mp4
+*.zip
 
-# 가중치는 share_vision/models/ 안의 것만 올림
+# 가중치는 git에 넣지 않고 GitHub 릴리스로 (share_vision/models/weights.json)
 *.pt
-!share_vision/models/**/*.pt
+
+# 백업·시험 설정 (재강 PC 작업용)
+*backup*
+vision_config_*.yaml
 
 # OS
 .DS_Store

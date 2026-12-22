@@ -1,0 +1,15 @@
+{
+  "repo": "workd0804/robot",
+  "release": "models-v4",
+  "files": {
+    "1_vehicle/best_ov_v1.pt": "2544f3efa29bd8fde04994380f0a0f4bfc1f407b4cf6a58ceaa9067135fc48bb",
+    "2_state/state_d3_s1.pt": "5085881ece2645b895424504e15617aa9088873a79f1702772585c8f5045d84b",
+    "3_fire/best.pt": "ad9dbd29775e74122654289f01cf2dfb6dd3a90b00561b5b66ffe6f1909ddc00"
+  },
+  "external": {
+    "1_vehicle/yolo26s_coco.pt": {
+      "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+      "source": "Ultralytics 공식 yolo26s.pt (COCO 사전학습, AGPL-3.0). 직접 받아 이 이름으로 저장. 안 쓰려면 vision_config.yaml coco: none"
+    }
+  }
+}

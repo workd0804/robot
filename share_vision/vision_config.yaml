@@ -2,9 +2,9 @@
 # 기준값은 accident_zone(재강 PC)에서 시험한 값과 같다. 바꾸면 결과가 시험 기록과 달라진다.
 
 models:
-  vehicle: models/1_vehicle/best.pt          # 1번 차량 탐지 (VisDrone 학습, 드론 시점). 클래스 'vehicle' 하나
+  vehicle: models/1_vehicle/best_ov_v1.pt    # 1번 차량 탐지 v3 (12-17, VisDrone + 뒤집힌 차 보강). 클래스 'vehicle' 하나. 예전 v1-2: models/1_vehicle/best.pt
   coco: models/1_vehicle/yolo26s_coco.pt     # 1번 보조: Ultralytics 기본 COCO 모델 (car/bus/truck). 비스듬한 CCTV 시점 보완. 안 쓰려면 none
-  state: models/2_state/best.pt              # 2번 상태 분류 state_v2 (임시)
+  state: models/2_state/state_d3_s1.pt      # 2번 상태 분류 v4 (12-20, 실차 전복 사진 회전 학습). 예전 v3: models/2_state/state_v3_notoy_s2.pt
   fire: models/3_fire/best.pt                # 3번 화재 탐지 dfire_v1 (v1/v2 선택 전 임시)
 
 detect:
@@ -17,6 +17,43 @@ detect:
 state:                    # 2번 판정 규칙
   pad: 0.15               # 자르기 여백. 학습 때와 반드시 같아야 함
   imgsz: 224
-  conf: 0.6               # 최고 확률 < conf → uncertain
-  margin: 0.2             # 1등 - 2등 < margin → uncertain
-  risky_sum: 0.3          # 정상이 1등이어도 파손+전복 ≥ 0.3 → uncertain (2번이 위험 차를 정상으로 확신하는 문제 때문)
+  mode: risk              # (12-01) risk: 위험 점수(파손+전복) 세 구간 / classic: 예전 규칙(v2용, 아래 conf·margin·risky_sum)
+  normal_max: 0.06        # risk: 위험 점수 ≤ 이 값 → 확실한 정상 (v3 val: 정상 210 중 87, 놓친 위험 0)
+  danger_min: 0.78        # risk: 위험 점수 ≥ 이 값 → 확실한 위험 (v3 val: 위험 67 중 36, 오경보 0). 그 사이는 관제자 확인
+  conf: 0.6               # classic: 최고 확률 < conf → uncertain
+  margin: 0.2             # classic: 1등 - 2등 < margin → uncertain
+  risky_sum: 0.3          # classic: 정상이 1등이어도 파손+전복 ≥ 0.3 → uncertain
+
+roi:                      # (12-01) 관심 구역(사고 구역). 안의 차만 2번 판정, 밖은 state 'unchecked'
+  mode: "off"             # off: 화면 전체 / center: 화면 중앙 원 / fixed: center·radius_px 직접 / auto: 멈춘 사고 후보 차 주변(12-06). 명령줄 --roi가 우선
+  radius_frac: 0.35       # center일 때 반경 = 화면 짧은 변 × 이 값 (시연 카메라 화각을 보고 정할 것, 임시값)
+  # center: [640, 360]    # fixed일 때 중심(px)
+  # radius_px: 200        # 반경(px). 주면 radius_frac보다 우선
+  auto:                   # (12-06) mode: auto 일 때. 영상·추적 필요, 처음 약 1초(stop.frames)는 ROI 없음
+    gap: 1.0              # 씨앗 차와 박스 간격 ≤ 차 긴 변 중간값 × 이 값인 멈춘 차를 한 단계만 붙임 (옆 상대 차 포함용)
+    margin: 0.5           # 묶음을 덮는 원 반경에 더하는 여유 비율
+    min_radius: 1.5       # 최소 반경 = 차 긴 변 중간값 × 이 값
+    hold_frames: 60       # 후보가 잠깐 사라져도 이 프레임 수만큼 직전 ROI 유지
+    switch: 0.15          # 직전 ROI 안 후보보다 위험 점수가 이만큼 더 높아야 다른 곳으로 옮김
+    seed_move: 0.25       # (12-06b) 움직임(move) < 이 값이면 씨앗 후보 (stopped 0.1보다 느슨: 사람·가림으로 박스가 흔들려도)
+    keep_move: 0.5        # (12-06b) 직전 ROI 안에 move < 이 값이고 위험 점수 평균 > normal_max인 차가 있으면 ROI 유지
+
+stop:                     # (12-01) 멈춘 차 표시 (영상·추적일 때만). 2번 판정에는 안 쓰고, 자동 ROI에서 씀
+  frames: 30              # 이만큼 계속 본 차만 판단 (그 전에는 null)
+  move_frac: 0.1          # (12-06b) 앞 1/3 중심 중간값 ↔ 뒤 1/3 중간값 거리 < 박스 긴 변 × 이 값 → stopped
+  relink_frames: 60       # (12-06b) 새 번호가 이 프레임 안에 사라진 번호와 같은 자리(IoU ≥ relink_iou)면 기록 이어받기
+  relink_iou: 0.3
+  camera_motion: true     # (12-06b) 카메라 움직임 보정. 급변(빠른 확대·장면 전환)이면 기록·자동 ROI를 지움
+
+fire_filter:              # (12-06c) 영상·추적일 때 불·연기 거르기. 사진 한 장에는 안 씀
+  enabled: true
+  window_s: 1.0           # 이 시간(초) 이상 보고 판단 (처음 1초는 pending)
+  min_ratio: 0.6          # 그 시간 중 이 비율 이상 프레임에서 '같은 자리'에 잡혀야 confirmed (지나가는 차 불빛은 여기서 빠짐)
+  pad: 0.5                # 같은 자리 = 박스를 사방으로 긴 변 × 이 값만큼 넓힌 범위와 겹침
+  light_inside: 0.8       # 불 박스의 이 비율 이상이 차 박스 안이고
+  light_rel: 0.15         # 차 박스 넓이의 이 비율보다 작으면 → 차 불빛 의심(vehicle_light), fires_review로 (관제자 확인)
+
+track:                    # 영상 차량 추적 (vm.run(frame, track=True), 명령은 영상이면 자동)
+  tracker: botsort.yaml   # Ultralytics 내장 추적기: botsort.yaml(카메라 흔들림 보정 포함) 또는 bytetrack.yaml(가벼움).
+                          # 이 폴더에 같은 형식의 yaml을 두고 이름을 적으면 그 파일을 씀 (기준값을 바꿀 때)
+  fps: 30                 # 영상 파일에서 fps를 못 읽을 때, 카메라·사진 폴더에서 쓰는 값
