@@ -11,7 +11,7 @@
 - 2번-b(`state_v3lr_s2`) + 2번-d 조합으로 시험했을 때 바퀴가 아래로 보이는 누운 모형 영상에서 '정상' 판정이 107 → 36으로 줄고 세운 차 판정은 그대로였다. models-v4는 2번-d 단독을 쓰므로 기본 설정에는 `state2`가 없다.
 
 ## 12-01 바뀐 점 (예전 파일은 재강 PC `share_vision`에만: `vision_v2backup.py`, `vision_config_v2backup.yaml`, `README_v2backup.md`)
-- **2번 모델 v3** (`models/2_state/state_v3_notoy_s2.pt`). 예전 v2는 `models/2_state/best.pt`에 그대로 있음.
+- **2번 모델 v3** (`state_v3_notoy_s2.pt`, 지금은 v4 `state_d3_s1.pt`로 교체됨).
 - **판정 규칙 `mode: risk`**: 위험 점수 r = 파손 + 전복 확률.
   `r ≤ 0.06` → `normal`(`auto_normal`), `r ≥ 0.78` → 파손·전복 중 큰 쪽(`auto_danger`), 그 사이 → `uncertain`(`review`, 관제자 확인).
   기준값은 v3 val(위험 67, 정상 210)에서 놓침 0·오경보 0으로 정함. val이 작아 실제로는 조금 틀릴 수 있음.
